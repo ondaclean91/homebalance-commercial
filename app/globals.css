@@ -1,0 +1,121 @@
+@font-face {
+  font-family: 'GmarketSans';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'GmarketSans';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'GmarketSans';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@import "tailwindcss";
+
+:root {
+  font-family: "GmarketSans", sans-serif;
+}
+
+body {
+  font-family: "GmarketSans", sans-serif;
+  background-color: #ffffff;
+  color: #1f2937;
+  overflow-x: hidden;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "GmarketSans", sans-serif;
+}
+
+* {
+  font-family: "GmarketSans", sans-serif !important;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 85s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(250%) skewX(-25deg);
+    opacity: 1;
+  }
+  46%, 100% {
+    transform: translateX(250%) skewX(-25deg);
+    opacity: 0;
+  }
+}
+
+.animate-shine {
+  animation: shine 3.8s ease-in-out infinite;
+}
+
+.animate-shine-1 {
+  animation: shine 3.2s ease-in-out infinite;
+  animation-delay: 0.3s;
+}
+
+.animate-shine-2 {
+  animation: shine 4.6s ease-in-out infinite;
+  animation-delay: 1.8s;
+}
+
+.animate-shine-3 {
+  animation: shine 3.9s ease-in-out infinite;
+  animation-delay: 2.9s;
+}
+
+@keyframes phone-ring {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  10%, 30% {
+    transform: rotate(-12deg) scale(1.15);
+  }
+  20%, 40% {
+    transform: rotate(12deg) scale(1.15);
+  }
+  50% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-phone-ring {
+  animation: phone-ring 2.5s ease-in-out infinite;
+}
+
