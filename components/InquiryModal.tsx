@@ -35,8 +35,8 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
     phone: '',
     city: '',
     district: '',
-    serviceType: '정기청소',
-    spaceType: '사무실',
+    serviceType: '',
+    spaceType: '',
     frequency: '',
     notes: '',
   });
@@ -56,6 +56,14 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.city || !formData.district) {
       alert('필수 정보를 모두 입력해주세요.');
+      return;
+    }
+    if (!formData.serviceType) {
+      alert('서비스 종류를 선택해주세요.');
+      return;
+    }
+    if (!formData.spaceType) {
+      alert('공간 형태를 선택해주세요.');
       return;
     }
     if (formData.serviceType === '정기청소' && !formData.frequency) {
@@ -128,8 +136,8 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
                       phone: '',
                       city: '',
                       district: '',
-                      serviceType: '정기청소',
-                      spaceType: '사무실',
+                      serviceType: '',
+                      spaceType: '',
                       frequency: '',
                       notes: '',
                     });
