@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, CheckCircle2, Building2, Phone, MapPin, Send } from 'lucide-react';
+import { X, CheckCircle2, Building2, Phone, MapPin, Send, Loader2 } from 'lucide-react';
 
 const REGIONS: Record<string, string[]> = {
   '서울특별시': ['강북구', '강남구', '강동구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구'],
@@ -24,6 +24,13 @@ const REGIONS: Record<string, string[]> = {
   '제주특별자치도': ['제주시', '서귀포시']
 };
 
+const SPACE_OPTIONS = [
+  { label: '사무실', value: 'office' },
+  { label: '상가', value: 'store' },
+  { label: '병원', value: 'hospital' },
+  { label: '학원', value: 'academy' },
+];
+
 interface InquiryModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -39,9 +46,12 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
     spaceType: '',
     frequency: '',
     notes: '',
+    privacyAgreed: false,
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newCity = e.target.value;
@@ -52,8 +62,10 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage('');
+
     if (!formData.name || !formData.phone || !formData.city || !formData.district) {
       alert('필수 정보를 모두 입력해주세요.');
       return;
@@ -70,7 +82,44 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
       alert('청소 투입 횟수를 선택해주세요.');
       return;
     }
-    setSubmitted(true);
+    if (!formData.privacyAgreed) {
+      alert('개인정보 수집 및 이용에 동의해주세요.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        customerName: formData.name,
+        phone: formData.phone,
+        sido: formData.city,
+        sigungu: formData.district,
+        serviceType: formData.serviceType === '정기청소' ? 'regular' : 'one_time',
+        spaceType: formData.spaceType,
+        cleaningFrequency: formData.serviceType === '정기청소' ? formData.frequency : undefined,
+        additionalRequests: formData.notes,
+        privacyAgreed: formData.privacyAgreed,
+      };
+
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSubmitted(true);
+      } else {
+        setErrorMessage(data.error || '견적 문의 접수 중 오류가 발생했습니다.');
+        alert(data.error || '견적 문의 접수 중 오류가 발생했습니다.');
+      }
+    } catch (err: any) {
+      setErrorMessage('서버 통신 중 오류가 발생했습니다.');
+      alert('서버 통신 중 오류가 발생했습니다.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -140,6 +189,7 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
                       spaceType: '',
                       frequency: '',
                       notes: '',
+                      privacyAgreed: false,
                     });
                   }}
                   className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
@@ -149,6 +199,12 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
+                {errorMessage && (
+                  <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">
+                    {errorMessage}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {/* Name / Company */}
                   <div>
@@ -272,18 +328,18 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
                       공간 형태 <span className="text-red-500">*</span>
                     </label>
                     <div className="grid grid-cols-2 gap-3">
-                      {['사무실', '상가', '병원', '학원'].map((space) => (
+                      {SPACE_OPTIONS.map((space) => (
                         <button
-                          key={space}
+                          key={space.value}
                           type="button"
-                          onClick={() => setFormData({ ...formData, spaceType: space })}
+                          onClick={() => setFormData({ ...formData, spaceType: space.value })}
                           className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
-                            formData.spaceType === space
+                            formData.spaceType === space.value
                               ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
                               : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
                           }`}
                         >
-                          {space}
+                          {space.label}
                         </button>
                       ))}
                     </div>
@@ -343,14 +399,39 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
                   </div>
                 </div>
 
+                {/* Privacy Agreement Checkbox */}
+                <div className="flex items-center gap-2 pt-2">
+                  <input
+                    type="checkbox"
+                    id="modal-privacy-agreement"
+                    required
+                    checked={formData.privacyAgreed}
+                    onChange={(e) => setFormData({ ...formData, privacyAgreed: e.target.checked })}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                  />
+                  <label htmlFor="modal-privacy-agreement" className="text-xs sm:text-sm text-gray-700 cursor-pointer">
+                    <span className="text-red-500 font-bold">[필수]</span> 개인정보 수집 및 이용에 동의합니다.
+                  </label>
+                </div>
+
                 {/* Submit Button */}
                 <div className="pt-4">
                   <button
                     type="submit"
-                    className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 text-base transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 text-base transition-all transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Send className="w-5 h-5" />
-                    <span>간편 견적 문의 신청하기</span>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>접수 처리 중...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5" />
+                        <span>간편 견적 문의 신청하기</span>
+                      </>
+                    )}
                   </button>
                 </div>
 
