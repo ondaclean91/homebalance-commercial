@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { CheckCircle2, Send, Building2, Phone, MapPin } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { CheckCircle2, Send, Building2, Phone, MapPin, Calendar, FileText } from 'lucide-react';
 
 const REGIONS: Record<string, string[]> = {
   '서울특별시': ['강북구', '강남구', '강동구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구'],
@@ -32,6 +32,8 @@ export default function InquiryFormSection() {
     district: '',
     serviceType: '정기청소',
     spaceType: '사무실',
+    frequency: '',
+    notes: '',
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -49,6 +51,10 @@ export default function InquiryFormSection() {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.city || !formData.district) {
       alert('필수 정보를 모두 입력해주세요.');
+      return;
+    }
+    if (formData.serviceType === '정기청소' && !formData.frequency) {
+      alert('청소 투입 횟수를 선택해주세요.');
       return;
     }
     setSubmitted(true);
@@ -102,9 +108,11 @@ export default function InquiryFormSection() {
                     district: '',
                     serviceType: '정기청소',
                     spaceType: '사무실',
+                    frequency: '',
+                    notes: '',
                   });
                 }}
-                className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors shadow-xs"
+                className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
               >
                 추가 문의하기
               </button>
@@ -211,8 +219,12 @@ export default function InquiryFormSection() {
                       <button
                         key={type}
                         type="button"
-                        onClick={() => setFormData({ ...formData, serviceType: type })}
-                        className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                        onClick={() => setFormData({
+                          ...formData,
+                          serviceType: type,
+                          frequency: type === '일회성 대청소' ? '' : formData.frequency
+                        })}
+                        className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
                           formData.serviceType === type
                             ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
                             : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
@@ -235,7 +247,7 @@ export default function InquiryFormSection() {
                         key={space}
                         type="button"
                         onClick={() => setFormData({ ...formData, spaceType: space })}
-                        className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                        className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
                           formData.spaceType === space
                             ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
                             : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
@@ -248,11 +260,64 @@ export default function InquiryFormSection() {
                 </div>
               </div>
 
+              {/* Cleaning Frequency (Conditional: only when '정기청소' is selected) */}
+              <AnimatePresence>
+                {formData.serviceType === '정기청소' && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-2">
+                      청소 투입 횟수 <span className="text-red-500">*</span>
+                    </label>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                      {['주 1~3회', '주 5~7회', '월 2회'].map((freq) => (
+                        <button
+                          key={freq}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, frequency: freq })}
+                          className={`py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer text-center ${
+                            formData.frequency === freq
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
+                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                          }`}
+                        >
+                          {freq}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Other Requests / Notes */}
+              <div>
+                <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-2">
+                  기타 요청사항 <span className="text-gray-400 font-normal">(선택)</span>
+                </label>
+                <div className="relative">
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    placeholder="예: 주 4회 청소 희망, 야간 청소 가능 여부, 특정 구역 집중 청소 등"
+                    value={formData.notes}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                    className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all resize-none"
+                  />
+                  <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+                    <span>{formData.notes.length}</span>/500자
+                  </div>
+                </div>
+              </div>
+
               {/* Submit Button */}
               <div className="pt-4">
                 <button
                   type="submit"
-                  className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 text-base transition-all transform hover:-translate-y-0.5"
+                  className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 text-base transition-all transform hover:-translate-y-0.5 cursor-pointer"
                 >
                   <Send className="w-5 h-5" />
                   <span>간편 견적 문의 신청하기</span>
