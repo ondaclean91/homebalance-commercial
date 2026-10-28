@@ -90,9 +90,6 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
             <span className="hover:underline cursor-pointer">윤리 신고 센터</span>
           </div>
 
-          <p>
-            주식회사 홈밸런스 | Copyright © 2026 HOMEBALANCE. All rights reserved.
-          </p>
         </div>
 
       </div>
