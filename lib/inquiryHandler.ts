@@ -209,7 +209,7 @@ async function getAccessToken(clientEmail: string, privateKey: string): Promise<
   return tokenData.access_token;
 }
 
-export async function processInquirySave(data: any, env: { FIREBASE_PROJECT_ID?: string; FIREBASE_CLIENT_EMAIL?: string; FIREBASE_PRIVATE_KEY?: string; FIREBASE_SERVICE_ACCOUNT_JSON?: string; INQUIRIES_KV?: any; KV?: any }) {
+export async function processInquirySave(data: any, env: { FIREBASE_PROJECT_ID?: string; FIREBASE_CLIENT_EMAIL?: string; FIREBASE_PRIVATE_KEY?: string; FIREBASE_SERVICE_ACCOUNT_JSON?: string; INQUIRIES_KV?: any; KV?: any; PUBLISH_SECRET?: string }) {
   const validationError = validateInquiry(data);
   if (validationError) {
     return { status: 400, body: { success: false, error: validationError } };
@@ -323,6 +323,32 @@ export async function processInquirySave(data: any, env: { FIREBASE_PROJECT_ID?:
     if (!resJson.writeResults) {
       console.error('Firestore commit did not return writeResults');
       return { status: 500, body: { success: false, error: '데이터 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' } };
+    }
+
+    // Publish NEW_INQUIRY event to homebalance-realtime worker if PUBLISH_SECRET is configured
+    if (env.PUBLISH_SECRET) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000); // 3s timeout
+        const publishRes = await fetch('https://homebalance-realtime.ondaclean91.workers.dev/publish', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${env.PUBLISH_SECRET}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            type: 'NEW_INQUIRY',
+            id: docId,
+          }),
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        if (!publishRes.ok) {
+          console.error('Realtime worker publish failed with status:', publishRes.status);
+        }
+      } catch (pubErr: any) {
+        console.error('Realtime worker publish exception:', pubErr?.message || pubErr);
+      }
     }
 
     return { status: 200, body: { success: true, id: docId } };
