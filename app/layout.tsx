@@ -45,6 +45,8 @@ openGraph: {
 };
 
 
+import GoogleAnalytics from '@/components/GoogleAnalytics';
+
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="ko">
@@ -52,7 +54,10 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/favicon.ico" />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <GoogleAnalytics />
+        {children}
+      </body>
     </html>
   );
 }
