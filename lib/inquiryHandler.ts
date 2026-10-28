@@ -4,7 +4,7 @@ export interface InquiryPayload {
   sido: string;
   sigungu: string;
   serviceType: 'regular' | 'one_time';
-  spaceType: 'office' | 'store' | 'hospital' | 'academy';
+  spaceType: 'office' | 'store' | 'hospital' | 'academy' | 'etc';
   cleaningFrequency?: '주 1~3회' | '주 5~7회' | '월 2회';
   additionalRequests?: string;
   privacyAgreed: boolean;
@@ -66,7 +66,7 @@ export function validateInquiry(data: any): string | null {
   }
 
   // spaceType
-  if (!['office', 'store', 'hospital', 'academy'].includes(data.spaceType)) {
+  if (!['office', 'store', 'hospital', 'academy', 'etc'].includes(data.spaceType)) {
     return '유효한 공간 형태를 선택해주세요.';
   }
 

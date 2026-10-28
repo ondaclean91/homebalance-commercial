@@ -27,9 +27,9 @@ const REGIONS: Record<string, string[]> = {
 
 const SPACE_OPTIONS = [
   { label: '사무실', value: 'office' },
-  { label: '상가', value: 'store' },
   { label: '병원', value: 'hospital' },
   { label: '학원', value: 'academy' },
+  { label: '기타', value: 'etc' },
 ];
 
 interface InquiryModalProps {
