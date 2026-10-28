@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, CheckCircle2, Building2, Phone, MapPin, Send, Loader2 } from 'lucide-react';
+import { formatPhoneNumber } from '@/lib/inquiryHandler';
 
 const REGIONS: Record<string, string[]> = {
   '서울특별시': ['강북구', '강남구', '강동구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구'],
@@ -240,7 +241,7 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
                         required
                         placeholder="예: 010-1234-5678"
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, phone: formatPhoneNumber(e.target.value) })}
                         className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all"
                       />
                     </div>
@@ -388,7 +389,7 @@ export default function InquiryModal({ isOpen, onClose }: InquiryModalProps) {
                     <textarea
                       rows={3}
                       maxLength={500}
-                      placeholder="예: 주 4회 청소 희망, 야간 청소 가능 여부, 특정 구역 집중 청소 등"
+                      placeholder="예: 특정 구역 집중 청소 등"
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all resize-none"
