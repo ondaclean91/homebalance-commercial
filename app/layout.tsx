@@ -35,6 +35,20 @@ openGraph: {
   siteName: '홈밸런스',
   locale: 'ko_KR',
   type: 'website',
+  images: [
+    {
+      url: 'https://xn--zl2b91f70gtyw.kr/images/homeco.jpg',
+      width: 1200,
+      height: 630,
+      alt: '홈밸런스 로고',
+    },
+  ],
+},
+twitter: {
+  card: 'summary_large_image',
+  title: '홈밸런스 | 사무실청소, 상가청소, 병원청소, 학원청소 맞춤 청소업체',
+  description: '사무실, 병원, 상가, 학원 정기청소 및 대청소 클리닝 서비스',
+  images: ['https://xn--zl2b91f70gtyw.kr/images/homeco.jpg'],
 },
    
     icons: {
