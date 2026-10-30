@@ -2,8 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css'; // Global styles
 
 export const metadata: Metadata = {
-  title: '홈밸런스 | 사무실청소, 상가청소, 병원청소, 학원청소 맞춤 청소업체',
-  description: '사무실, 병원, 상가, 학원 정기청소 및 대청소 클리닝 서비스',
+  title: '홈밸런스 | 사무실·상가·병원·학원 정기청소 전문업체',
+  description: '홈밸런스는 사무실청소, 상가청소, 병원청소, 학원청소 전문업체입니다. 100% 직영 전문팀이 사업장 환경에 맞춰 정기청소 및 일회성 대청소 서비스를 제공합니다.',
   keywords: [
   '홈밸런스', 
   '사무실청소', 
@@ -28,9 +28,9 @@ alternates: {
 },
 
 openGraph: {
-  title: '홈밸런스 | 사무실청소, 상가청소, 병원청소, 학원청소 맞춤 청소업체',
+  title: '홈밸런스 | 사무실·상가·병원·학원 정기청소 전문업체',
   description:
-    '사무실, 병원, 상가, 학원 정기청소 및 대청소 클리닝 서비스',
+    '홈밸런스는 사무실청소, 상가청소, 병원청소, 학원청소 전문업체입니다. 100% 직영 전문팀이 사업장 환경에 맞춰 정기청소 및 일회성 대청소 서비스를 제공합니다.',
   url: 'https://xn--zl2b91f70gtyw.kr',
   siteName: '홈밸런스',
   locale: 'ko_KR',
@@ -46,8 +46,8 @@ openGraph: {
 },
 twitter: {
   card: 'summary_large_image',
-  title: '홈밸런스 | 사무실청소, 상가청소, 병원청소, 학원청소 맞춤 청소업체',
-  description: '사무실, 병원, 상가, 학원 정기청소 및 대청소 클리닝 서비스',
+  title: '홈밸런스 | 사무실·상가·병원·학원 정기청소 전문업체',
+  description: '홈밸런스는 사무실청소, 상가청소, 병원청소, 학원청소 전문업체입니다. 100% 직영 전문팀이 사업장 환경에 맞춰 정기청소 및 일회성 대청소 서비스를 제공합니다.',
   images: ['https://xn--zl2b91f70gtyw.kr/images/homeco.jpg'],
 },
    
