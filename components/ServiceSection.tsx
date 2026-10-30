@@ -11,75 +11,39 @@ export default function ServiceSection({ onOpenInquiryModal }: ServiceSectionPro
   const services = [
     {
       title: "정기청소·일회성 대청소",
-      image: "/images/b-3.webp",
-      points: [
-        "주 N회/일일 맞춤 방문 정기 위생 관리",
-        "연중 행사, 위생 점검 등 필요 시 단발성 케어"
-      ]
+      image: "/images/b-3.webp"
     },
     {
       title: "사무실 청소",
-      image: "/images/b-1.webp",
-      points: [
-        "개인 책상, 공용구역 먼지 및 바닥 청소",
-        "쓰레기 수거 및 재활용품 분리수거 관리"
-      ]
+      image: "/images/b-1.webp"
     },
     {
       title: "병원 청소",
-      image: "/images/b-2.webp",
-      points: [
-        "대기실, 진료실 바닥 및 집기 청결 유지",
-        "문손잡이, 수전 등 접촉 부위 살균·소독"
-      ]
+      image: "/images/b-2.webp"
     },
     {
       title: "상가 청소",
-      image: "/images/b-4.webp",
-      points: [
-        "홀 바닥, 쇼케이스, 출입문 손자국 제거",
-        "주방 기름때, 화장실 물때 및 악취 관리"
-      ]
+      image: "/images/b-4.webp"
     },
     {
       title: "준공 청소",
-      image: "/images/b-5.webp",
-      points: [
-        "공사 후 남아있는 시멘트 가루, 톱밥 분진 흡입",
-        "창틀, 바닥, 엘리베이터 보양 비닐·테이프 제거"
-      ]
+      image: "/images/b-5.webp"
     },
     {
       title: "공장 청소",
-      image: "/images/b-6.webp",
-      points: [
-        "작업장 바닥 찌든 기름때 및 산업 분진 세척",
-        "천장 프레임, 배관, 조명 상부 먼지 제거"
-      ]
+      image: "/images/b-6.webp"
     },
     {
       title: "유리창 청소",
-      image: "/images/b-7.webp",
-      points: [
-        "실내 유리 손자국 및 창틀 틈새 먼지 세척",
-        "외부 유리창 물때, 미세먼지 전문 장비 세척"
-      ]
+      image: "/images/b-7.webp"
     },
     {
       title: "바닥 청소",
-      image: "/images/b-8.webp",
-      points: [
-        "찌든 때 및 변색된 구 왁스 층 완전 박리",
-        "고품질 왁스 코팅으로 광택 복원 및 바닥 보호"
-      ]
+      image: "/images/b-8.webp"
     },
     {
       title: "입주 청소",
-      image: "/images/b-9.webp",
-      points: [
-        "이전 세입자 묵은 오염 및 스티커 잔여물 제거",
-        "창틀, 서랍장, 탕비실 등 입주 전 정밀 위생 처리"
-      ]
+      image: "/images/b-9.webp"
     }
   ];
 
@@ -121,15 +85,7 @@ export default function ServiceSection({ onOpenInquiryModal }: ServiceSectionPro
               {/* Text below */}
               <div className="p-5 sm:p-6 flex flex-col justify-between flex-1">
                 <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
-                  <div className="space-y-2 text-xs sm:text-sm text-gray-600">
-                    {service.points.map((point, pIdx) => (
-                      <div key={pIdx} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-gray-900 mt-1.5 shrink-0" />
-                        <span>{point}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-1 text-center">{service.title}</h3>
                 </div>
               </div>
             </motion.div>
