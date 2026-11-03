@@ -80,16 +80,30 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
           </div>
         </div>
 
-        {/* Bottom Legal Links & Copyright */}
-        <div className="pt-8 border-t border-gray-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-400 gap-4">
-          <div className="flex space-x-4">
-            <span className="text-gray-300 font-bold hover:underline cursor-pointer">개인정보처리방침</span>
-            <span>|</span>
-            <span className="hover:underline cursor-pointer">이용약관</span>
-            <span>|</span>
-            <span className="hover:underline cursor-pointer">윤리 신고 센터</span>
+        {/* Bottom Legal Links & Copyright & Company Info */}
+        <div className="pt-8 border-t border-gray-800/80 space-y-3 text-[11px] text-gray-400 leading-relaxed">
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            <span>상호명 : 주식회사 홈밸런스</span>
+            <span>대표자명 : 정석환, 오형석</span>
+            <span>사업자등록번호 : 380-81-03372</span>
+          </div>
+          <div>
+            <span>사업장 소재지 : 서울특별시 강북구 노해로 11, 9층 901호</span>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            <span>대표번호 : 1666-8162</span>
           </div>
 
+          <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-gray-800/50 mt-4">
+            <div className="flex space-x-4">
+              <span className="text-gray-300 font-bold hover:underline cursor-pointer">개인정보처리방침</span>
+              <span>|</span>
+              <span className="hover:underline cursor-pointer">이용약관</span>
+              <span>|</span>
+              <span className="hover:underline cursor-pointer">윤리 신고 센터</span>
+            </div>
+            <p className="text-gray-500">Copyright © 주식회사 홈밸런스 All rights reserved.</p>
+          </div>
         </div>
 
       </div>
