@@ -70,7 +70,13 @@ export default function Navbar({ onOpenInquiryModal, onOpenLookupModal }: Navbar
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden md:flex items-center">
+            <a
+              href="tel:1666-8162"
+              className="text-sm font-extrabold text-[#2563EB] hover:text-[#1D4ED8] transition-colors flex items-center mr-5 tracking-tight"
+            >
+              <span>1666-8162</span>
+            </a>
             <a
               href="tel:1666-8162"
               className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition-all duration-200 shadow-sm hover:shadow flex items-center space-x-2 active:scale-95"
@@ -80,11 +86,17 @@ export default function Navbar({ onOpenInquiryModal, onOpenLookupModal }: Navbar
             </a>
           </div>
 
-          {/* Mobile Right Actions: Phone Button + Hamburger Menu Toggle */}
+          {/* Mobile Right Actions: Phone Number + Phone Button + Hamburger Menu Toggle */}
           <div className="flex md:hidden items-center space-x-2">
             <a
               href="tel:1666-8162"
-              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center space-x-1 active:scale-95 shadow-xs"
+              className="text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] tracking-tight mr-2.5"
+            >
+              1666-8162
+            </a>
+            <a
+              href="tel:1666-8162"
+              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold px-2.5 py-1.5 rounded-full flex items-center space-x-1 active:scale-95 shadow-xs"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               <span>전화상담</span>
