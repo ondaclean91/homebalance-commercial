@@ -43,29 +43,29 @@ export default function ProcessSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Title */}
-        <div className="text-center mb-10 sm:mb-16">
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-snug">
+        <div className="text-center mb-6 sm:mb-16">
+          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-snug">
             꼼꼼한 <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 bg-clip-text text-transparent">프로세스</span>,<br className="sm:hidden" /> 안심하고 맡기세요!
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
+          <p className="mt-2 text-xs sm:text-base text-gray-600 font-medium leading-relaxed">
             체계적인 5단계 스텝으로 처음부터 끝까지<br className="sm:hidden" /> 투명하게 진행됩니다.
           </p>
         </div>
 
         {/* 5 Step Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-6">
           {steps.map((item, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.12, ease: [0.21, 0.47, 0.32, 0.98] }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.21, 0.47, 0.32, 0.98] }}
               className="relative flex flex-col group cursor-pointer"
             >
-              <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs hover:shadow-md hover:border-blue-200 transition-all duration-300 ease-out overflow-hidden flex flex-col h-full">
+              <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/80 shadow-xs hover:shadow-md hover:border-blue-200 transition-all duration-300 ease-out overflow-hidden flex flex-col h-full">
                 {/* Image Container */}
-                <div className="relative w-full h-36 sm:h-40 overflow-hidden bg-gray-100">
+                <div className="relative w-full h-24 sm:h-40 overflow-hidden bg-gray-100">
                   <img
                     src={item.image}
                     alt={item.title}
@@ -75,14 +75,14 @@ export default function ProcessSection() {
                 </div>
 
                 {/* Text Content Below Image */}
-                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-start">
-                  <span className="text-xs font-bold text-[#2563EB] tracking-wider uppercase block mb-1 group-hover:translate-x-0.5 transition-transform duration-300 ease-out">
+                <div className="p-3 sm:p-5 flex-1 flex flex-col justify-start">
+                  <span className="text-[11px] sm:text-xs font-bold text-[#2563EB] tracking-wider uppercase block mb-0.5 sm:mb-1">
                     {item.step}
                   </span>
-                  <h3 className="text-base font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-300 mb-1.5 leading-snug">
+                  <h3 className="text-xs sm:text-base font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-300 mb-1 leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-gray-600 leading-relaxed">
+                  <p className="text-[11px] sm:text-xs text-gray-600 leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
