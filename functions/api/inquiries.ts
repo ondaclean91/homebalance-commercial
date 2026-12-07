@@ -3,7 +3,8 @@ import { processInquirySave } from '../../lib/inquiryHandler';
 export async function onRequestPost(context: { request: Request; env: any }) {
   try {
     const body = await context.request.json();
-    const result = await processInquirySave(body, context.env);
+    const clientIp = context.request.headers.get('CF-Connecting-IP') || '';
+    const result = await processInquirySave(body, { ...context.env, CLIENT_IP: clientIp });
     return new Response(JSON.stringify(result.body), {
       status: result.status,
       headers: { 'Content-Type': 'application/json' },

@@ -128,88 +128,7 @@ async function hashKey(str: string): Promise<string> {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-function generateFirestoreId(): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let autoId = '';
-  const randomValues = new Uint8Array(20);
-  crypto.getRandomValues(randomValues);
-  for (let i = 0; i < 20; i++) {
-    autoId += chars[randomValues[i] % chars.length];
-  }
-  return autoId;
-}
-
-async function getAccessToken(clientEmail: string, privateKey: string): Promise<string> {
-  const header = { alg: 'RS256', typ: 'JWT' };
-  const now = Math.floor(Date.now() / 1000);
-  const claimSet = {
-    iss: clientEmail,
-    scope: 'https://www.googleapis.com/auth/datastore',
-    aud: 'https://oauth2.googleapis.com/token',
-    exp: now + 3600,
-    iat: now,
-  };
-
-  const encodedHeader = btoa(JSON.stringify(header)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-  const encodedClaimSet = btoa(JSON.stringify(claimSet)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-  const signatureInput = `${encodedHeader}.${encodedClaimSet}`;
-
-  let pemContents = privateKey.trim();
-  const pemHeader = '-----BEGIN PRIVATE KEY-----';
-  const pemFooter = '-----END PRIVATE KEY-----';
-  if (pemContents.startsWith(pemHeader)) {
-    pemContents = pemContents.substring(pemHeader.length);
-  }
-  if (pemContents.endsWith(pemFooter)) {
-    pemContents = pemContents.substring(0, pemContents.length - pemFooter.length);
-  }
-  const binaryDerString = atob(pemContents.replace(/\s/g, ''));
-  const binaryDer = new Uint8Array(binaryDerString.length);
-  for (let i = 0; i < binaryDerString.length; i++) {
-    binaryDer[i] = binaryDerString.charCodeAt(i);
-  }
-
-  const key = await crypto.subtle.importKey(
-    'pkcs8',
-    binaryDer.buffer,
-    {
-      name: 'RSASSA-PKCS1-v1_5',
-      hash: { name: 'SHA-256' },
-    },
-    false,
-    ['sign']
-  );
-
-  const signature = await crypto.subtle.sign(
-    'RSASSA-PKCS1-v1_5',
-    key,
-    new TextEncoder().encode(signatureInput)
-  );
-
-  const encodedSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_');
-
-  const jwt = `${signatureInput}.${encodedSignature}`;
-
-  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: jwt,
-    }),
-  });
-
-  const tokenData = await tokenRes.json() as any;
-  if (!tokenData.access_token) {
-    throw new Error('Failed to obtain Google OAuth access token');
-  }
-  return tokenData.access_token;
-}
-
-export async function processInquirySave(data: any, env: { FIREBASE_PROJECT_ID?: string; FIREBASE_CLIENT_EMAIL?: string; FIREBASE_PRIVATE_KEY?: string; FIREBASE_SERVICE_ACCOUNT_JSON?: string; INQUIRIES_KV?: any; KV?: any; PUBLISH_SECRET?: string }) {
+export async function processInquirySave(data: any, env: { INQUIRIES_KV?: any; KV?: any; DASHBOARD_WEBHOOK_URL?: string; CLIENT_IP?: string }) {
   const validationError = validateInquiry(data);
   if (validationError) {
     return { status: 400, body: { success: false, error: validationError } };
@@ -241,119 +160,47 @@ export async function processInquirySave(data: any, env: { FIREBASE_PROJECT_ID?:
     }
   }
 
-  let projectId = env.FIREBASE_PROJECT_ID;
-  let clientEmail = env.FIREBASE_CLIENT_EMAIL;
-  let privateKey = env.FIREBASE_PRIVATE_KEY;
-
-  if (env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-    try {
-      const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
-      projectId = projectId || sa.project_id;
-      clientEmail = clientEmail || sa.client_email;
-      privateKey = privateKey || sa.client_secret || sa.private_key;
-    } catch (e) {
-      console.error('Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON');
-    }
+  const SPACE: Record<string, string> = { office: '사무실', store: '상가', hospital: '병원', academy: '학원', etc: '기타' };
+  const saved = await sendToDashboard(env, env.CLIENT_IP || '', [
+    { label: '이름', value: String(data.customerName || '').trim() },
+    { label: '연락처', value: String(data.phone || '').trim() },
+    { label: '지역', value: `${String(data.sido || '').trim()} ${String(data.sigungu || '').trim()}`.trim() },
+    { label: '서비스', value: data.serviceType === 'regular' ? '정기청소' : '일회성 청소' },
+    { label: '공간', value: SPACE[data.spaceType] || String(data.spaceType || '') },
+    { label: '빈도', value: String(data.cleaningFrequency || '') },
+    { label: '요청사항', value: String(data.additionalRequests || '').trim() },
+  ]);
+  if (!saved.ok) {
+    return { status: 500, body: { success: false, error: '접수 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' } };
   }
+  return { status: 200, body: { success: true, id: saved.id ? String(saved.id) : `inq-${Date.now()}` } };
+}
 
-  if (!projectId || !clientEmail || !privateKey) {
-    console.error('Firebase environment variables missing');
-    return { status: 503, body: { success: false, error: '서버 설정이 완료되지 않았습니다. 관리자에게 문의해주세요.' } };
-  }
+// ── 문의 저장: 문의 통합 대시보드(Railway)로 전송 ──
+// 고객 문의는 대시보드 한 곳에만 저장됩니다. (파이어베이스 사용 안 함)
+const DASHBOARD_URL_DEFAULT = 'https://talktalk-inbox-production.up.railway.app/webhook/lead/hb-biz/mcvx6p1ztCNdkZ5a';
 
-  const docId = generateFirestoreId();
-  const firestoreDocFields: any = {
-    customerName: { stringValue: data.customerName.trim() },
-    phone: { stringValue: data.phone.trim() },
-    sido: { stringValue: data.sido.trim() },
-    sigungu: { stringValue: data.sigungu.trim() },
-    serviceType: { stringValue: data.serviceType },
-    spaceType: { stringValue: data.spaceType },
-    source: { stringValue: 'commercial' },
-    status: { stringValue: 'new' },
-    assignedTo: { nullValue: null },
-    privacyAgreed: { booleanValue: true },
-  };
-
-  if (data.serviceType === 'regular' && data.cleaningFrequency) {
-    firestoreDocFields.cleaningFrequency = { stringValue: data.cleaningFrequency };
-  }
-
-  if (data.additionalRequests && typeof data.additionalRequests === 'string' && data.additionalRequests.trim() !== '') {
-    firestoreDocFields.additionalRequests = { stringValue: data.additionalRequests.trim() };
-  }
-
-  // Firestore documents:commit API with updateTransforms for server timestamp (REQUEST_TIME)
-  const commitBody = {
-    writes: [
-      {
-        update: {
-          name: `projects/${projectId}/databases/(default)/documents/inquiries/${docId}`,
-          fields: firestoreDocFields,
-        },
-        updateTransforms: [
-          {
-            fieldPath: 'createdAt',
-            setToServerValue: 'REQUEST_TIME',
-          },
-        ],
-      },
-    ],
-  };
-
+async function sendToDashboard(env: any, clientIp: string, fields: { label: string; value: string }[]): Promise<{ ok: boolean; id?: number | null; duplicate?: boolean }> {
+  const url = env?.DASHBOARD_WEBHOOK_URL || DASHBOARD_URL_DEFAULT;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const accessToken = await getAccessToken(clientEmail, privateKey.replace(/\\n/g, '\n'));
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents:commit`;
     const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(commitBody),
+      headers: { 'Content-Type': 'application/json', 'X-Customer-IP': clientIp || '' },
+      body: JSON.stringify({ form: '홈페이지 견적(네이버 광고)', page: 'https://홈밸런스.kr', fields: fields.filter(f => f.value) }),
+      signal: controller.signal,
     });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error('Firestore REST API commit error response:', errText);
-      return { status: 500, body: { success: false, error: '데이터 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' } };
+    const body = (await res.json().catch(() => ({}))) as any;
+    if (!res.ok || !body.ok) {
+      console.error('Dashboard save failed:', res.status, body?.reason || '');
+      return { ok: false };
     }
-
-    const resJson = await res.json() as any;
-    if (!resJson.writeResults) {
-      console.error('Firestore commit did not return writeResults');
-      return { status: 500, body: { success: false, error: '데이터 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' } };
-    }
-
-    // Publish NEW_INQUIRY event to homebalance-realtime worker if PUBLISH_SECRET is configured
-    if (env.PUBLISH_SECRET) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000); // 3s timeout
-        const publishRes = await fetch('https://homebalance-realtime.ondaclean91.workers.dev/publish', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${env.PUBLISH_SECRET}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            type: 'NEW_INQUIRY',
-            id: docId,
-          }),
-          signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
-        if (!publishRes.ok) {
-          console.error('Realtime worker publish failed with status:', publishRes.status);
-        }
-      } catch (pubErr: any) {
-        console.error('Realtime worker publish exception:', pubErr?.message || pubErr);
-      }
-    }
-
-    return { status: 200, body: { success: true, id: docId } };
-  } catch (err: any) {
-    console.error('Firestore save exception occurred:', err?.message || err);
-    return { status: 500, body: { success: false, error: '서버 통신 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' } };
+    return { ok: true, id: body.id ?? null, duplicate: !!body.duplicate };
+  } catch (e: any) {
+    console.error('Dashboard save exception:', e?.message || e);
+    return { ok: false };
+  } finally {
+    clearTimeout(timer);
   }
 }
