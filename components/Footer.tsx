@@ -38,7 +38,7 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
             {/* 3 Icon Slots (Far Right) */}
             <div className="flex items-center space-x-3 md:justify-end md:pt-1">
               <a
-                href="https://pf.kakao.com/_KuTxhb"
+                href="http://pf.kakao.com/_IiRmX/chat"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="카카오톡 채널 상담"
@@ -51,7 +51,7 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
                 />
               </a>
               <a
-                href="https://talk.naver.com/profile/w4150l"
+                href="https://talk.naver.com/profile/w2lx9jq"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="네이버 톡톡 상담"
@@ -64,7 +64,7 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
                 />
               </a>
               <a
-                href="https://blog.naver.com/warenz/"
+                href="https://blog.naver.com/qwema14/"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="공식 블로그"
