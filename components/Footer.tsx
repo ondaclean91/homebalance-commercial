@@ -81,7 +81,7 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
         </div>
 
         {/* Bottom Legal Links & Copyright */}
-        <div className="pt-8 border-t border-gray-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-gray-400">
+        <div className="pt-8 border-t border-gray-800/80 flex flex-col items-start justify-between gap-4 text-[11px] text-gray-400">
           <div className="flex space-x-4">
             <span className="text-gray-300 font-bold hover:underline cursor-pointer">개인정보처리방침</span>
             <span>|</span>
@@ -89,7 +89,21 @@ export default function Footer({ onOpenLookupModal, onOpenInquiryModal }: Footer
             <span>|</span>
             <span className="hover:underline cursor-pointer">윤리 신고 센터</span>
           </div>
-          <p className="text-gray-500">Copyright © 주식회사 홈밸런스 All rights reserved.</p>
+
+          {/* Business Info */}
+          <div className="space-y-1.5 text-gray-400 leading-relaxed text-[11px]">
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <span><strong className="text-gray-300 font-medium">상호명(법인명):</strong> 주식회사 홈밸런스</span>
+              <span><strong className="text-gray-300 font-medium">대표자 성명:</strong> 정석환, 오형석</span>
+              <span><strong className="text-gray-300 font-medium">사업자등록번호:</strong> 380-81-03372</span>
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <span><strong className="text-gray-300 font-medium">사업장 소재지:</strong> 서울특별시 강북구 노해로 11, 9층 901호</span>
+              <span><strong className="text-gray-300 font-medium">연락처:</strong> 1666-8162</span>
+            </div>
+          </div>
+
+          <p className="text-gray-500 pt-2">Copyright © 주식회사 홈밸런스 All rights reserved.</p>
         </div>
 
       </div>
